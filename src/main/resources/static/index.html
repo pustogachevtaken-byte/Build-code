@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Jenkins Калькулятор</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; text-align: center; }
+        input, button { padding: 10px; margin: 5px; font-size: 16px; }
+        #result-box { margin-top: 20px; font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<h2>Калькулятор для CI/CD</h2>
+
+<input type="number" id="num1" placeholder="Первое число" value="0">
+<input type="number" id="num2" placeholder="Второе число" value="0">
+<br>
+<button id="btn-add" onclick="calculate('add')">Сложить (+)</button>
+<button id="btn-sub" onclick="calculate('subtract')">Вычесть (-)</button>
+
+<div id="result-box">Результат: <span id="result">0</span></div>
+
+<script>
+    async function calculate(operation) {
+        const a = document.getElementById('num1').value;
+        const b = document.getElementById('num2').value;
+
+        const response = await fetch(`/api/${operation}?a=${a}&b=${b}`);
+        const data = await response.text();
+
+        document.getElementById('result').textContent = data;
+    }
+</script>
+</body>
+</html>
