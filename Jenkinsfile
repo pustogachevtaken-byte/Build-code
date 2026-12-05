@@ -1,6 +1,8 @@
 pipeline {
     agent any
-
+    triggers {
+        pollSCM('* * * * *')
+    }
     // Параметры запуска (появится кнопка "Собрать с параметрами")
     parameters {
            booleanParam(
