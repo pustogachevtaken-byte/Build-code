@@ -3,23 +3,32 @@ pipeline {
 
     // Параметры запуска (появится кнопка "Собрать с параметрами")
     parameters {
-        booleanParam(
-            name: 'RUN_AUTOTESTS',
-            defaultValue: true,
-            description: 'Запустить автотесты перед выкаткой на Прод? (Снимите галочку для быстрого Hotfix-деплоя)'
-        )
-          string(
-                    name: 'APP_BRANCH',
-                    defaultValue: 'master',
-                    description: 'Ветка приложения (Build-code)'
-                )
-                string(
-                    name: 'TEST_BRANCH',
-                    defaultValue: 'master',
-                    description: 'Ветка автотестов (Tests-code)'
-                )
-    }
-
+           booleanParam(
+               name: 'RUN_AUTOTESTS',
+               defaultValue: true,
+               description: 'Запустить автотесты перед выкаткой на Прод? (Снимите галочку для быстрого Hotfix)'
+           )
+           booleanParam(
+               name: 'api',
+               defaultValue: true,
+               description: 'Запустить API тесты'
+           )
+           booleanParam(
+               name: 'ui',
+               defaultValue: true,
+               description: 'Запустить UI тесты (Selenium)'
+           )
+           string(
+               name: 'APP_BRANCH',
+               defaultValue: 'master',
+               description: 'Ветка приложения (Build-code)'
+           )
+           string(
+               name: 'TEST_BRANCH',
+               defaultValue: 'master',
+               description: 'Ветка автотестов (Tests-code)'
+           )
+       }
     tools {
         maven 'maven jenkins'
     }
@@ -70,18 +79,22 @@ pipeline {
     }
 
      post {
-           success {
-               script {
-                   if (params.RUN_AUTOTESTS) {
-                       build job: 'Pipe-2-Tests',
-                             wait: false,
-                             parameters: [
-                                 string(name: 'TEST_BRANCH', value: params.TEST_BRANCH)
-                             ]
-                   } else {
-                       build job: 'Pipe-3-Prod', wait: false
-                   }
-               }
-           }
-       }
-   }
+             success {
+                 script {
+                     if (params.RUN_AUTOTESTS) {
+                         echo "Запускаем 2-й пайплайн (ветка: ${params.TEST_BRANCH}, API: ${params.api}, UI: ${params.ui})..."
+                         build job: 'Pipe-2-Tests',
+                               wait: false,
+                               parameters: [
+                                   string(name: 'TEST_BRANCH', value: params.TEST_BRANCH),
+                                   booleanParam(name: 'api', value: params.api),
+                                   booleanParam(name: 'ui', value: params.ui)
+                               ]
+                     } else {
+                         echo 'Автотесты пропущены (режим Hotfix). Сразу катим на Прод!'
+                         build job: 'Pipe-3-Prod', wait: false
+                     }
+                 }
+             }
+         }
+     }
