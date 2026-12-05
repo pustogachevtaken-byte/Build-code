@@ -8,10 +8,15 @@ pipeline {
             defaultValue: true,
             description: 'Запустить автотесты перед выкаткой на Прод? (Снимите галочку для быстрого Hotfix-деплоя)'
         )
-         string(
-                    name: 'TEST_BRANCH_NAME',
+          string(
+                    name: 'APP_BRANCH',
                     defaultValue: 'master',
-                    description: 'Ветка репозитория с автотестами'
+                    description: 'Ветка приложения (Build-code)'
+                )
+                string(
+                    name: 'TEST_BRANCH',
+                    defaultValue: 'master',
+                    description: 'Ветка автотестов (Tests-code)'
                 )
     }
 
@@ -64,21 +69,19 @@ pipeline {
         }
     }
 
-    post {
-            success {
-                script {
-                    if (params.RUN_AUTOTESTS) {
-                        echo "Запускаем автотесты из ветки ${params.TEST_BRANCH_NAME}..."
-                        build job: 'Pipe-2-Tests',
-                              wait: false,
-                              parameters: [
-                                  string(name: 'TEST_BRANCH_NAME', value: params.TEST_BRANCH_NAME)
-                              ]
-                    } else {
-                        echo 'Автотесты пропущены (режим Hotfix). Сразу катим на Прод!'
-                        build job: 'Pipe-3-Prod', wait: false
-                    }
-                }
-            }
-        }
-    }
+     post {
+           success {
+               script {
+                   if (params.RUN_AUTOTESTS) {
+                       build job: 'Pipe-2-Tests',
+                             wait: false,
+                             parameters: [
+                                 string(name: 'TEST_BRANCH', value: params.TEST_BRANCH)
+                             ]
+                   } else {
+                       build job: 'Pipe-3-Prod', wait: false
+                   }
+               }
+           }
+       }
+   }
