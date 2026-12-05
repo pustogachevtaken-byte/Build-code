@@ -11,7 +11,7 @@ pipeline {
     }
 
     tools {
-        maven 'maven_jenkins'
+        maven 'maven jenkins'
     }
 
     stages {
